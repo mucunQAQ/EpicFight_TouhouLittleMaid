@@ -11,25 +11,23 @@ import net.EFTLM.EF.Skill.MaidSkill;
 import net.EFTLM.EF.Skill.MaidSkillManager;
 import net.EFTLM.EF.Skill.WeaponInnate.WeaponInnateSkill;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
 import yesman.epicfight.api.animation.LivingMotion;
 import yesman.epicfight.world.item.EpicFightCreativeTabs;
 @Mod("ef_tlm")
 public class EFTLM {
     public static final String MODID = "ef_tlm";
-    public EFTLM() {
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+    public EFTLM(IEventBus bus) {
         PacketHandler.RegisterManager();
         EFTLM_Item.ITEMS.register(bus);
         EFTLM_Menu.MENUS.register(bus);
         EFTLM_Tab.TABS.register(bus);
         bus.addListener(this::BuildCreativeTabWithSkillBooks);
         LivingMotion.ENUM_MANAGER.registerEnumCls(MODID, EFTLM_LivingMotions.class);
-        MinecraftForge.EVENT_BUS.addListener(MaidSkillCommand::RegisterCommands);
+        NeoForge.EVENT_BUS.addListener(MaidSkillCommand::RegisterCommands);
     }
     protected void BuildCreativeTabWithSkillBooks(BuildCreativeModeTabContentsEvent event) {
         MaidSkillManager.getSkillRegisterName().forEach((rl) -> {

@@ -5,7 +5,7 @@ import net.EFTLM.EF.API.Event.MaidSkillBuildEvent;
 import net.EFTLM.EF.Skill.WeaponInnate.WeaponInnateSkill;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.fml.ModLoader;
+import net.neoforged.fml.ModLoader;
 import java.util.Map;
 import java.util.Set;
 public class MaidSkillManager {

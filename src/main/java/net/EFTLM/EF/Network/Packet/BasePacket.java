@@ -1,12 +1,11 @@
 package net.EFTLM.EF.Network.Packet;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
-import java.util.function.Supplier;
-public interface BasePacket {
-    void encode(FriendlyByteBuf var1);
-    default void handle(Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(this::execute);
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+public interface BasePacket extends CustomPacketPayload {
+    default void handle(IPayloadContext context) {
+        context.enqueueWork(this::execute);
     }
     void execute();
 }

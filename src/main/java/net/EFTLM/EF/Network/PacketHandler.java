@@ -1,30 +1,21 @@
 package net.EFTLM.EF.Network;
 
-import net.EFTLM.EF.Network.Packet.BasePacket;
 import net.EFTLM.EF.Network.Packet.Server.OpenMaidSkillScreenPacket;
 import net.EFTLM.EFTLM;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
-import java.util.function.BiConsumer;
-import java.util.function.Function;
-import java.util.function.Supplier;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+
+@EventBusSubscriber(modid = EFTLM.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class PacketHandler {
-    protected static final String PROTOCOL_VERSION = "1";
-    protected static int index;
-    public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath(EFTLM.MODID, "main"),
-            () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals
-    );
-    public static synchronized void RegisterManager() {
-        ServerRegister(OpenMaidSkillScreenPacket.class, OpenMaidSkillScreenPacket::encode, OpenMaidSkillScreenPacket::decode, OpenMaidSkillScreenPacket::handle);
+    public static void RegisterManager() {
+        // Registration now happens via RegisterPayloadHandlersEvent
     }
-    protected static <MSG extends BasePacket> void ClientRegister(final Class<MSG> packet, Function<FriendlyByteBuf, MSG> decoder) {
-        INSTANCE.messageBuilder(packet, index++).encoder(BasePacket::encode).decoder(decoder).consumerMainThread(BasePacket::handle).add();
-    }
-    protected static <MSG> void ServerRegister(final Class<MSG> packet, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder, BiConsumer<MSG, Supplier<NetworkEvent.Context>> handle) {
-        INSTANCE.messageBuilder(packet, index++).encoder(encoder).decoder(decoder).consumerMainThread(handle).add();
+
+    @SubscribeEvent
+    public static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(EFTLM.MODID).versioned("1");
+        OpenMaidSkillScreenPacket.register(registrar);
     }
 }

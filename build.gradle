@@ -1,21 +1,8 @@
-buildscript {
-    repositories {
-        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
-        mavenCentral()
-    }
-    dependencies {
-        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
-    }
-}
-
 plugins {
     id 'eclipse'
     id 'idea'
-    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
-    id 'org.parchmentmc.librarian.forgegradle' version '1.+'
+    id 'net.neoforged.moddev' version '2.0.120'
 }
-
-apply plugin: 'org.spongepowered.mixin'
 
 group = mod_group_id
 
@@ -28,47 +15,46 @@ base {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(17)
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
 
 println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
 
-minecraft {
-    mappings channel: mapping_channel, version: mapping_version
-    copyIdeResources = true
-    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+neoForge {
+    version = neoforge_version
+
+    mappings {
+        channel = mapping_channel
+        version = mapping_version
+    }
+
+    accessTransformers.from file('src/main/resources/META-INF/accesstransformer.cfg')
+
     runs {
-        configureEach {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            mods {
-                "${mod_id}" {
-                    source sourceSets.main
-                }
-            }
-        }
         client {
-            property 'forge.enabledGameTestNamespaces', mod_id
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
         }
         server {
-            property 'forge.enabledGameTestNamespaces', mod_id
-            args '--nogui'
+            server()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            programArgument '--nogui'
         }
         gameTestServer {
-            property 'forge.enabledGameTestNamespaces', mod_id
+            server()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
         }
         data {
-            workingDirectory project.file('run-data')
-            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+            data()
+            programArguments '--mod', mod_id, '--all', '--output', file('src/generated/resources/').absolutePath, '--existing', file('src/main/resources/').absolutePath
         }
-
     }
-}
 
-mixin {
-    add sourceSets.main, "${mod_id}.refmap.json"
-    config "${mod_id}.mixins.json"
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
@@ -85,24 +71,25 @@ repositories {
     }
     exclusiveContent {
         forRepository { maven { name = "Modrinth"; url = "https://api.modrinth.com/maven" } }
-        forRepositories(fg.repository)
+        forRepositories(neoForge.repository)
         filter { includeGroup "maven.modrinth" }
     }
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    implementation fg.deobf("libs:EpicFight-Nightfall:1.0.0")
-    implementation fg.deobf("libs:VIX:1.0.0")
-    implementation fg.deobf("libs:Fancy-Trail:1.0.0")
-    implementation fg.deobf("libs:Nightfall-Enhance:1.0.0")
-    implementation fg.deobf("libs:indestructible:1.0.0")
-    implementation fg.deobf("libs:ef_skin:1.0.0")
-    implementation fg.deobf("libs:ef_anim_phy:1.0.0")
-    implementation fg.deobf("maven.modrinth:epic-fight:${epicfight_version}")
-    implementation fg.deobf("curse.maven:epic-fight-avalon-1268823:7619938")
-    implementation fg.deobf("curse.maven:touhou-little-maid-355044:8061847")
+    // Local jar dependencies (NeoForge doesn't need deobfuscation)
+    implementation files('libs/EpicFight-Nightfall.jar')
+    implementation files('libs/VIX.jar')
+    implementation files('libs/Fancy-Trail.jar')
+    implementation files('libs/Nightfall-Enhance.jar')
+    implementation files('libs/indestructible.jar')
+    implementation files('libs/ef_skin.jar')
+    implementation files('libs/ef_anim_phy.jar')
+
+    // Remote dependencies
+    implementation "maven.modrinth:epic-fight:${epicfight_version}"
+    implementation "curse.maven:epic-fight-avalon-1268823:7619938"
+    implementation "curse.maven:touhou-little-maid-355044:8061847"
 }
 
 jar {
@@ -118,8 +105,6 @@ jar {
         ])
     }
 }
-
-jar.finalizedBy('reobfJar')
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

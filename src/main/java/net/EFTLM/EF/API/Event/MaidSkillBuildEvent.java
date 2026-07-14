@@ -5,13 +5,11 @@ import net.EFTLM.EF.Skill.MaidSkillBuilder;
 import net.EFTLM.EF.Skill.WeaponInnate.WeaponInnateSkill;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.GenericEvent;
-import net.minecraftforge.fml.ModLoader;
-import net.minecraftforge.fml.event.IModBusEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.fml.ModLoader;
 import java.util.Map;
 import java.util.function.Function;
-public class MaidSkillBuildEvent extends Event implements IModBusEvent {
+public class MaidSkillBuildEvent extends Event {
     private final Map<ResourceLocation, MaidSkill> MaidSkillRegister;
     private final Map<Item, WeaponInnateSkill> WeaponInnateRegister;
     public MaidSkillBuildEvent(Map<ResourceLocation, MaidSkill> MaidSkillRegister,Map<Item, WeaponInnateSkill> WeaponInnateRegister) {
@@ -34,10 +32,9 @@ public class MaidSkillBuildEvent extends Event implements IModBusEvent {
         MaidSkillRegister.put(RegisterName,skill);
     }
     @SuppressWarnings("unchecked")
-    public static class SkillCreateEvent<B extends MaidSkillBuilder<?>> extends GenericEvent<B> implements IModBusEvent {
+    public static class SkillCreateEvent<B extends MaidSkillBuilder<?>> extends Event {
         private final B builder;
         private SkillCreateEvent(B builder) {
-            super((Class<B>) builder.getClass());
             this.builder = builder;
         }
         public B getSkillBuilder() {

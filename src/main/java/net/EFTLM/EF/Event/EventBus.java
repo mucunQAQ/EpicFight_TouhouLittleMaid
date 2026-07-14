@@ -29,13 +29,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHurtEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import yesman.epicfight.api.animation.Animator;
 import yesman.epicfight.api.forgeevent.EntityPatchRegistryEvent;
 import yesman.epicfight.api.forgeevent.InitAnimatorEvent;
@@ -44,9 +44,9 @@ import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
 import java.util.ArrayList;
 import java.util.List;
 public class EventBus {
-    @Mod.EventBusSubscriber(
+    @EventBusSubscriber(
             modid = EFTLM.MODID,
-            bus = Mod.EventBusSubscriber.Bus.FORGE
+            bus = EventBusSubscriber.Bus.GAME
     )
     public static class ForgeEvents {
         @SubscribeEvent
@@ -66,7 +66,7 @@ public class EventBus {
             if (event.getSource().getEntity() instanceof EntityMaid Maid) {
                 MaidPatch<?> MaidPatch = EpicFightCapabilities.getEntityPatch(Maid, MaidPatch.class);
                 if (MaidPatch != null) {
-                    MinecraftForge.EVENT_BUS.post(new MaidKilledEvent(MaidPatch, event.getEntity(), event.getSource()));
+                    NeoForge.EVENT_BUS.post(new MaidKilledEvent(MaidPatch, event.getEntity(), event.getSource()));
                 }
             }
         }
@@ -77,12 +77,12 @@ public class EventBus {
                 MaidPatch<?> MaidPatch = EpicFightCapabilities.getEntityPatch(maid, MaidPatch.class);
                 if (MaidPatch != null) {
                     MaidHurtTargetEvent.Pre Pre = new MaidHurtTargetEvent.Pre(MaidPatch, event.getEntity(), event.getSource());
-                    MinecraftForge.EVENT_BUS.post(Pre);
+                    NeoForge.EVENT_BUS.post(Pre);
                     if (Pre.isCanceled()) {
                         event.setCanceled(true);
                         return;
                     }
-                    MinecraftForge.EVENT_BUS.post(new MaidHurtTargetEvent.Post(MaidPatch, event.getEntity(), event.getSource()));
+                    NeoForge.EVENT_BUS.post(new MaidHurtTargetEvent.Post(MaidPatch, event.getEntity(), event.getSource()));
                 }
             }
         }
@@ -329,9 +329,9 @@ public class EventBus {
             EFNCompat.trySetWeaponMotions(event.getItemAttackMotions(), event.getItemStyleAttackMotions(), event.getItemArmatures());
         }
     }
-    @Mod.EventBusSubscriber(
+    @EventBusSubscriber(
             modid = EFTLM.MODID,
-            bus = Mod.EventBusSubscriber.Bus.MOD
+            bus = EventBusSubscriber.Bus.MOD
     )
     public static class ModEvents {
         @SubscribeEvent

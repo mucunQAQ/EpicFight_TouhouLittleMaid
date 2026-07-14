@@ -6,11 +6,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 public class EFTLM_Tab {
     public static final DeferredRegister<CreativeModeTab> TABS;
-    public static final RegistryObject<CreativeModeTab> SKILL;
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SKILL;
     static {
         TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, EFTLM.MODID);
         SKILL = TABS.register("skills", () -> CreativeModeTab.builder()

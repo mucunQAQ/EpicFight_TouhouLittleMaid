@@ -3,30 +3,55 @@ package net.EFTLM.EF.Network.Packet.Server;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import net.EFTLM.EF.Capability.MaidPatch;
 import net.EFTLM.EF.Inventory.MaidSkillContainer;
-import net.minecraft.network.FriendlyByteBuf;
+import net.EFTLM.EF.Network.Packet.BasePacket;
+import net.EFTLM.EFTLM;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.neoforge.network.NetworkHooks;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import yesman.epicfight.world.capabilities.EpicFightCapabilities;
 import javax.annotation.Nullable;
-import java.util.function.Supplier;
-public class OpenMaidSkillScreenPacket {
+
+public class OpenMaidSkillScreenPacket implements BasePacket {
+    public static final CustomPacketPayload.Type<OpenMaidSkillScreenPacket> TYPE =
+        new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(EFTLM.MODID, "open_maid_skill_screen"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenMaidSkillScreenPacket> STREAM_CODEC =
+        StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, p -> p.MaidId,
+            OpenMaidSkillScreenPacket::new
+        );
+
     private final int MaidId;
+
     public OpenMaidSkillScreenPacket(int MaidId) {
         this.MaidId = MaidId;
     }
-    public static void encode(OpenMaidSkillScreenPacket message, FriendlyByteBuf buf) {
-        buf.writeVarInt(message.MaidId);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
-    public static OpenMaidSkillScreenPacket decode(FriendlyByteBuf buf) {
-        return new OpenMaidSkillScreenPacket(buf.readVarInt());
+
+    public static void register(PayloadRegistrar registrar) {
+        registrar.playToServer(TYPE, STREAM_CODEC, OpenMaidSkillScreenPacket::handle);
     }
-    public static void handle(OpenMaidSkillScreenPacket message, Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
-        context.enqueueWork(() -> Action(message, context.getSender()));
-        context.setPacketHandled(true);
+
+    @Override
+    public void handle(IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                Action(this, player);
+            }
+        });
     }
+
     protected static void Action(OpenMaidSkillScreenPacket message, @Nullable ServerPlayer player) {
         if (player != null) {
             Entity entity = player.level().getEntity(message.MaidId);
@@ -41,6 +66,7 @@ public class OpenMaidSkillScreenPacket {
             }
         }
     }
+
     protected static boolean stillValid(ServerPlayer player, EntityMaid maid) {
         return maid.isOwnedBy(player) && !maid.isSleeping() && maid.isAlive() && player.canReach(maid, 3);
     }

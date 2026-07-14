@@ -16,9 +16,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.DistExecutor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
@@ -57,7 +56,7 @@ public class MaidSkillBookItem extends Item {
         if (world.isClientSide) {
             MaidSkill skill = getContainSkill(itemstack);
             if (skill != null) {
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> openScreen(skill));
+                openScreen(skill);
             }
         }
         player.awardStat(Stats.ITEM_USED.get(this));

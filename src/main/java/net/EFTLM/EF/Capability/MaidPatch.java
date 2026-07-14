@@ -27,11 +27,11 @@ import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.util.INBTSerializable;
-import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.Animator;
 import yesman.epicfight.api.animation.LivingMotions;
@@ -104,7 +104,7 @@ public class MaidPatch<T extends EntityMaid> extends HumanoidMobPatch<T> impleme
         if (!this.hasLearnedSkill(RegistryName)) {
             this.LearnedSkills.add(RegistryName);
             this.saveToPersistent();
-            MinecraftForge.EVENT_BUS.post(new MaidSkillInitEvent(this));
+            NeoForge.EVENT_BUS.post(new MaidSkillInitEvent(this));
         }
     }
     public void removeLearnedSkill(ResourceLocation RegistryName) {
@@ -158,7 +158,7 @@ public class MaidPatch<T extends EntityMaid> extends HumanoidMobPatch<T> impleme
         Item Off = entity.getOffhandItem().getItem();
         this.CurrentMain = Main;
         this.CurrentOff = Off;
-        MinecraftForge.EVENT_BUS.post(new MaidSkillInitEvent(this));
+        NeoForge.EVENT_BUS.post(new MaidSkillInitEvent(this));
     }
     @Override
     public HumanoidArmature getArmature() {
@@ -192,7 +192,7 @@ public class MaidPatch<T extends EntityMaid> extends HumanoidMobPatch<T> impleme
                     this.resetAi();
                     this.CurrentMain = Main;
                     this.CurrentOff = Off;
-                    MinecraftForge.EVENT_BUS.post(new MaidChangeItemEvent(this));
+                    NeoForge.EVENT_BUS.post(new MaidChangeItemEvent(this));
                 }
                 if (!this.hasFightAi && !this.CheckState()) {
                     this.resetAi();
@@ -265,7 +265,7 @@ public class MaidPatch<T extends EntityMaid> extends HumanoidMobPatch<T> impleme
         this.ItemStyleAttackMotions = Maps.newHashMap();
         this.weaponAttackMotions = Maps.newHashMap();
         EFTLM_Behaviors.SetWeaponMotions(this.weaponAttackMotions, this.ItemArmatures);
-        MinecraftForge.EVENT_BUS.post(new CombatBehaviorsEvent(this.weaponAttackMotions, this.ItemStyleAttackMotions, this.ItemAttackMotions, this.ItemArmatures));
+        NeoForge.EVENT_BUS.post(new CombatBehaviorsEvent(this.weaponAttackMotions, this.ItemStyleAttackMotions, this.ItemAttackMotions, this.ItemArmatures));
     }
     @Override
     protected CombatBehaviors.Builder<HumanoidMobPatch<?>> getHoldingItemWeaponMotionBuilder() {

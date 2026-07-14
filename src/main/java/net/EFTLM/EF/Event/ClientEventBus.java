@@ -15,17 +15,17 @@ import net.EFTLM.EFTLM;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import yesman.epicfight.api.client.forgeevent.PatchedRenderersEvent;
 import yesman.epicfight.client.gui.EntityUI;
 public class ClientEventBus {
-    @Mod.EventBusSubscriber(
+    @EventBusSubscriber(
             modid = EFTLM.MODID,
-            bus = Mod.EventBusSubscriber.Bus.FORGE,
+            bus = EventBusSubscriber.Bus.GAME,
             value = {Dist.CLIENT}
     )
     public static class ForgeEvents {
@@ -41,9 +41,9 @@ public class ClientEventBus {
             }
         }
     }
-    @Mod.EventBusSubscriber(
+    @EventBusSubscriber(
             modid = EFTLM.MODID,
-            bus = Mod.EventBusSubscriber.Bus.MOD,
+            bus = EventBusSubscriber.Bus.MOD,
             value = {Dist.CLIENT}
     )
     public static class ModEvents {
